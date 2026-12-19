@@ -18,24 +18,32 @@ doc_radar:
       contains: ['towncrier==26.9.0', 'export SOURCE_DATE_EPOCH', 'git diff --quiet HEAD -- CHANGELOG.md changelog.d']
 ---
 
-# `changelog.d/` — towncrier news fragments
+# `changelog.d/`
 
-Per-change fragments for `brigade`. They fold into
-[`../CHANGELOG.md`](../CHANGELOG.md) on release build — not something you
-hand-edit into the changelog mid-PR.
+`changelog.d/` holds per-change release fragments for `brigade`. Rather than
+having every pull request edit [`../CHANGELOG.md`](../CHANGELOG.md) and fight
+over merge conflicts, each change drops one standalone Markdown file here and
+`towncrier` folds them into the changelog at release time.
 
-```bash
+```sh
 towncrier create +<slug>.<type>.md
 # write the fragment body, then on release:
 towncrier build --version x.y.z
 ```
 
-Fragment shape: `+<slug>.<type>.md`. Write one in the **same PR** as any
-user-visible / API / behavior / perf / security change. Skip only for
-comment-only, format-only, or pure-internal refactors with zero observable
-delta — when unsure, write the fragment.
+## Fragment rules
 
-Fragments are Markdown and keep their own layout: `wrap = false` in
-[`../towncrier.toml`](../towncrier.toml), so multiple paragraphs, fenced code,
-and lists survive the fold. Match the surrounding document — dash bullets,
-fenced blocks — since the fold lands them in one file with everything else.
+- **Naming**: `+<slug>.<type>.md`, where `<type>` is one of the categories
+  defined in [`../towncrier.toml`](../towncrier.toml): `added`, `changed`,
+  `deprecated`, `removed`, `fixed`, or `security`. Because `ignore` in
+  `towncrier.toml` lists only `.gitkeep` and `README.md`, any typo in a
+  filename fails the release build loudly instead of silently dropping the
+  entry.
+- **When to write one**: Include a fragment in the same PR as any
+  user-visible, API, behavior, performance, or security change. Skip only for
+  comment-only, formatting-only, or pure-internal refactors with zero
+  observable delta — when in doubt, write one.
+- **Formatting**: `wrap = false` in [`../towncrier.toml`](../towncrier.toml)
+  preserves each fragment's own layout across paragraphs, lists, and fenced
+  code blocks. Use dash bullets and fenced blocks to match
+  [`../CHANGELOG.md`](../CHANGELOG.md).
